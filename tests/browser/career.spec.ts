@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 
 test('plays a grant file and reloads the saved state', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Control dashboard' }).click();
   await expect(page.getByRole('heading', { name: 'Your first day in office.' })).toBeVisible();
   await expect(page.getByText('The designated official issues the decision.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Review the file' }).click();
@@ -12,6 +13,7 @@ test('plays a grant file and reloads the saved state', async ({ page }) => {
   await page.getByRole('button', { name: 'Next decision' }).click();
   await expect(page.getByText('The next case is assigned', { exact: false })).toBeVisible();
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Control dashboard' }).click();
   await expect(page.getByText('The next case is assigned', { exact: false })).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(results.violations.map(violation => violation.id)).toEqual([]);
@@ -33,6 +35,7 @@ test('keeps new career, local export and directory usable on a small screen', as
   const saved = await download;
   expect(saved.suggestedFilename()).toBe('office-to-oath-career.json');
   await page.getByRole('button', { name: 'Close save files' }).click();
+  await page.getByRole('button', { name: 'Control dashboard' }).click();
   await page.getByRole('button', { name: 'Reference', exact: true }).click();
   await page.getByLabel('Search organizations').fill('Environmental Protection Agency');
   await expect(page.getByRole('link', { name: 'Environmental Protection Agency', exact: true })).toBeVisible();
