@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('plays a grant file and reloads the saved state', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Your first day in office.' })).toBeVisible();
   await expect(page.getByText('The designated official issues the decision.', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Review the file' }).click();
@@ -11,7 +11,7 @@ test('plays a grant file and reloads the saved state', async ({ page }) => {
   await page.getByRole('button', { name: 'Submit a recommendation' }).click();
   await page.getByRole('button', { name: 'Next decision' }).click();
   await expect(page.getByText('The next case is assigned', { exact: false })).toBeVisible();
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.getByText('The next case is assigned', { exact: false })).toBeVisible();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(results.violations.map(violation => violation.id)).toEqual([]);
@@ -19,7 +19,7 @@ test('plays a grant file and reloads the saved state', async ({ page }) => {
 
 test('keeps new career, local export and directory usable on a small screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Save files' }).click();
   await page.getByRole('button', { name: 'New career', exact: true }).click();
   await page.getByLabel('Character name').fill('Riley Chen');
@@ -41,7 +41,7 @@ test('keeps new career, local export and directory usable on a small screen', as
   const isolated = await page.context().browser()!.newContext();
   try {
     const other = await isolated.newPage();
-    await other.goto('/');
+    await other.goto('/', { waitUntil: 'domcontentloaded' });
     await other.getByRole('button', { name: 'Save files' }).click();
     await expect(other.getByRole('button', { name: 'Import career' })).toBeEnabled();
     await other.getByRole('button', { name: 'Close save files' }).click();
@@ -56,12 +56,15 @@ test('keeps new career, local export and directory usable on a small screen', as
 
 test('prevents a stale tab from overwriting a newer save', async ({ page, context }) => {
   const stale = await context.newPage();
-  await Promise.all([page.goto('/'), stale.goto('/')]);
+  await Promise.all([
+    page.goto('/', { waitUntil: 'domcontentloaded' }),
+    stale.goto('/', { waitUntil: 'domcontentloaded' }),
+  ]);
   await expect(stale.getByRole('button', { name: 'Review the file' })).toBeEnabled();
   await page.getByRole('button', { name: 'Review the file' }).click();
   await expect(page.getByRole('button', { name: 'Request missing information' })).toBeEnabled();
   await stale.getByRole('button', { name: 'Review the file' }).click();
   await expect(stale.getByRole('alert')).toContainText('Another tab saved a newer career');
-  await stale.reload();
+  await stale.reload({ waitUntil: 'domcontentloaded' });
   await expect(stale.getByRole('button', { name: 'Request missing information' })).toBeEnabled();
 });
