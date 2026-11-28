@@ -1,0 +1,19 @@
+Issue ID,Parent,Issue Type,Summary,Description
+100,,Epic,Foundation,Provision project space repository Spec Kit and the evidence workflow.
+101,100,Task,Link the pilot Jira issue to delivery,Connect the phase page feature specification pull request and passing CI run.
+200,,Epic,First playable assignment,Build and verify the complete EPA Region 3 grant file.
+201,200,Task,Check assignment evidence,Verify intake recommendation independent decision and deterministic replay.
+300,,Epic,Lifetime and job mobility,Model career changes and household constraints across three launch regions.
+301,300,Story,Expand federal separation procedure,Implement applicable retention placement and appeals for a formal reduction in force.
+302,300,Story,Add distinct state and local workflows,Research hiring rules and develop jurisdiction-specific case decisions.
+400,,Epic,Federal institutions,Build the institution inventory and additional agency authority workflows.
+401,400,Story,Reconcile the institutional baseline,Review Federal Register listings against the Government Manual and agency sources.
+402,400,Story,Model enforcement and benefit adjudication,Add sourced representative agency proceedings and review paths.
+500,,Epic,Elections and governing,Model the supported presidential career and independent institutions.
+501,500,Story,Deepen the supported nomination path,Add sourced nomination conventions and ballot access for supported jurisdictions.
+502,500,Story,Expand executive workflow,Model appointment succession appropriations and delegated authorities beyond the early scenarios.
+600,,Epic,Public 1.0,Verify launch coverage accessible player flows and compatible saves.
+601,600,Task,Verify save compatibility across releases,Run archived engine replay import export and rollback on two release versions.
+602,600,Task,Validate assisted browser play,Play the core paths with keyboard and a screen reader.
+700,,Epic,Coverage and upkeep,Extend playable federal coverage and publish dated source reviews.
+701,700,Task,Refresh content baseline,Check official changes and publish the coverage matrix and source update.
