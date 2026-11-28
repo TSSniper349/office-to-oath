@@ -9,7 +9,7 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 export const money = (cents: number) => dollars.format(cents / 100);
 export type Play = (id: string) => void;
 
-function ActionTile({ action, play, busy }: { action: Action; play: Play; busy: boolean }) {
+export function ActionTile({ action, play, busy }: { action: Action; play: Play; busy: boolean }) {
   return <div className={'action-tile ' + (action.reason ? 'restricted' : '')}>
     <div><strong>{action.title}</strong><p>{action.detail}</p>
       {action.reason && <small className="reason"><LockKeyhole size={13} />{action.reason}</small>}
@@ -37,6 +37,13 @@ export function Stats({ state }: { state: State }) {
     <div className="stat" key={label}><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>)}</div>;
 }
 
+export function caseLabel(file: NonNullable<State['file']>): string {
+  return {
+    review: 'Awaiting review', request: 'Information needed', waiting: 'Waiting for response',
+    recommend: 'Ready for recommendation', approval: 'Awaiting official decision', closed: file.disposition,
+  }[file.stage];
+}
+
 export function Desk({ state, play, busy }: { state: State; play: Play; busy: boolean }) {
   const role = office(state);
   const file = state.file;
@@ -44,16 +51,12 @@ export function Desk({ state, play, busy }: { state: State; play: Play; busy: bo
     <div className="panel-heading"><BriefcaseBusiness /><h2>Work queue</h2></div>
     <p>{state.term ? 'Your executive decisions are on the Governing desk.' : 'You’re between jobs. Search for administrative roles on the career board.'}</p>
   </section>;
-  const labels = {
-    review: 'Awaiting review', request: 'Information needed', waiting: 'Waiting for response',
-    recommend: 'Ready for recommendation', approval: 'Awaiting official decision', closed: file.disposition,
-  };
   return <section className="panel assignment">
     <div className="panel-heading"><FileText /><h2>Current assignment</h2></div>
     <div className="case-header">
       <div><span className="overline">FILE {String(file.number).padStart(3, '0')} · {role.agency}</span>
         <h3>{role.caseName}</h3></div>
-      <span className="case-status">{labels[file.stage]}</span>
+      <span className="case-status">{caseLabel(file)}</span>
     </div>
     <p>{file.conflict ? 'Your household has a disclosed connection to this applicant. Refer the file to your supervisor.' : role.record}</p>
     <p className="due"><Clock3 size={15} />{file.followUp ? 'Next scheduled update ' + showDay(file.followUp) : 'Due ' + showDay(file.due)}</p>

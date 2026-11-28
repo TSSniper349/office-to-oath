@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Archive, BookOpen, BriefcaseBusiness, Building2, CalendarDays, Clock3, Download, Flag,
-  FolderOpen, Heart, Landmark, MapPin, Plus, Upload, X,
+  FolderOpen, Gamepad2, Heart, Landmark, LayoutDashboard, MapPin, Plus, Upload, X,
 } from 'lucide-react';
+import { version } from '../../package.json';
 import { showDay } from '../sim/calendar';
 import { pack, regionById } from '../sim/content';
 import { createCampaign, dispatch, engineVersion, jobTitle, office, profileSchema, startDay, type Command, type Profile, type State } from '../sim/engine';
 import { readCareer, validateSave, writeCareer, type Save } from '../sim/storage';
 import { Campaign, Career, Desk, Governing, Household, Record, Reference, Schedule, Stats } from './Views';
+import { World, type WorldSelection } from './World';
 
 const defaultProfile: Profile = { name: 'Alex Morgan', region: 'philadelphia', seed: 'office-to-oath', naturalBorn: true, residenceAtStart: 22 };
 const initialSave = (profile: Profile): Save => ({ format: 1, engine: engineVersion, content: pack.id, profile, commands: [] });
@@ -33,6 +35,8 @@ function exportCareer(save: Save) {
 
 export function App() {
   const [state, setState] = useState<State>(() => createCampaign(defaultProfile));
+  const [mode, setMode] = useState<'world' | 'dashboard'>('world');
+  const [worldSelection, setWorldSelection] = useState<WorldSelection>();
   const [screen, setScreen] = useState<Screen>('desk');
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -108,6 +112,12 @@ export function App() {
 
   function navigate(next: Screen) {
     setScreen(next);
+    setMode('dashboard');
+    requestAnimationFrame(() => mainTitle.current?.focus());
+  }
+
+  function showWorld() {
+    setMode('world');
     requestAnimationFrame(() => mainTitle.current?.focus());
   }
 
@@ -128,6 +138,8 @@ export function App() {
     void saveState(createCampaign(values.data), initialSave(values.data), true);
     dialog.current?.close();
     setScreen('desk');
+    setWorldSelection(undefined);
+    setMode('world');
   }
 
   async function upload(file: File | undefined) {
@@ -149,6 +161,8 @@ export function App() {
       void saveState(incoming.current.state, incoming.current.save, true);
       incoming.current = null;
       setScreen('desk');
+      setWorldSelection(undefined);
+      setMode('world');
     }
   }
 
@@ -157,6 +171,9 @@ export function App() {
   const currentSection = sections.find(section => section.id === screen)!;
   const disabled = busy || !loaded;
   const renderProps = { state, play, busy: disabled };
+  const errorNotice = error && <div role="alert" className="error">{error}
+    <button onClick={() => setError('')} aria-label="Dismiss message"><X size={17} /></button>
+  </div>;
   const views = {
     desk: <Desk {...renderProps} />,
     career: <Career {...renderProps} />,
@@ -170,16 +187,24 @@ export function App() {
   return <>
     <a className="skip" href="#main">Skip to main content</a>
     <header className="topbar">
-      <a href="#main" onClick={() => navigate('desk')} className="brand">
+      <a href="#main" onClick={showWorld} className="brand">
         <span className="brand-icon"><Landmark size={24} strokeWidth={1.55} /></span>
         <span>Office <em>to</em> Oath<small>AN ADMINISTRATIVE LIFE</small></span>
       </a>
+      <nav className="mode-switch" aria-label="Game views">
+        <button type="button" aria-pressed={mode === 'world'} onClick={showWorld}><Gamepad2 size={17} /> World</button>
+        <button type="button" aria-pressed={mode === 'dashboard'} onClick={() => navigate(screen)}><LayoutDashboard size={16} /> Control dashboard</button>
+      </nav>
       <div className="topbar-right">
         <span className="save-state" role="status"><span />{status}</span>
         <button className="outline-button" onClick={() => { setNewCareer(false); dialog.current?.showModal(); }}><Archive size={16} /> <span>Save files</span></button>
       </div>
     </header>
-    <div className="layout">
+    {mode === 'world' ? <World {...renderProps}
+      advance={mode => command({ type: 'advance', mode })}
+      openDashboard={navigate} selection={worldSelection} select={setWorldSelection}
+      titleRef={mainTitle} error={errorNotice} version={version}
+    /> : <div className="layout">
       <aside className="sidebar">
         <div className="profile">
           <div className="avatar">{state.profile.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]?.toUpperCase()).join('')}</div>
@@ -201,7 +226,7 @@ export function App() {
           <div className="location"><MapPin size={16} />{region.home}<span aria-hidden="true">/</span>{role?.agency ?? (state.term ? 'The White House' : 'Between appointments')}</div>
           <time><CalendarDays size={17} />{showDay(state.day)}</time>
         </div>
-        {error && <div role="alert" className="error">{error}<button onClick={() => setError('')} aria-label="Dismiss message"><X size={17} /></button></div>}
+        {errorNotice}
         {screen === 'desk' ? <div className="hero">
           <div className="hero-image" aria-hidden="true" />
           <div className="hero-copy">
@@ -229,9 +254,9 @@ export function App() {
             <Record state={state} compact />
           </aside>}
         </div>
-        <footer className="main-footer"><span>Office to Oath</span><span>Early access 0.1.0</span></footer>
+        <footer className="main-footer"><span>Office to Oath</span><span>Early access {version}</span></footer>
       </main>
-    </div>
+    </div>}
     <dialog ref={dialog} aria-labelledby="save-title">
       <div className="dialog-heading"><h2 id="save-title">{newCareer ? 'New career' : 'Save files'}</h2>
         <button aria-label="Close save files" className="icon-button" onClick={() => dialog.current?.close()}><X size={20} /></button></div>
