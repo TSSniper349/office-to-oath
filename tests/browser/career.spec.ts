@@ -30,11 +30,38 @@ test('keeps new career, local export and directory usable on a small screen', as
   await page.getByRole('button', { name: 'Save files' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export career' }).click();
-  expect((await download).suggestedFilename()).toBe('office-to-oath-career.json');
+  const saved = await download;
+  expect(saved.suggestedFilename()).toBe('office-to-oath-career.json');
   await page.getByRole('button', { name: 'Close save files' }).click();
   await page.getByRole('button', { name: 'Reference', exact: true }).click();
   await page.getByLabel('Search organizations').fill('Environmental Protection Agency');
   await expect(page.getByRole('link', { name: 'Environmental Protection Agency', exact: true })).toBeVisible();
   const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(horizontalOverflow).toBe(false);
+  const isolated = await page.context().browser()!.newContext();
+  try {
+    const other = await isolated.newPage();
+    await other.goto('/');
+    await other.getByRole('button', { name: 'Save files' }).click();
+    await expect(other.getByRole('button', { name: 'Import career' })).toBeEnabled();
+    await other.getByRole('button', { name: 'Close save files' }).click();
+    await other.locator('input[type=file]').setInputFiles((await saved.path())!);
+    await other.getByRole('button', { name: 'Replace career', exact: true }).click();
+    await expect(other.getByText('Riley Chen')).toBeVisible();
+    await expect(other.getByRole('heading', { name: 'Brownfields assessment work plan' })).toBeVisible();
+  } finally {
+    await isolated.close();
+  }
+});
+
+test('prevents a stale tab from overwriting a newer save', async ({ page, context }) => {
+  const stale = await context.newPage();
+  await Promise.all([page.goto('/'), stale.goto('/')]);
+  await expect(stale.getByRole('button', { name: 'Review the file' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Review the file' }).click();
+  await expect(page.getByRole('button', { name: 'Request missing information' })).toBeEnabled();
+  await stale.getByRole('button', { name: 'Review the file' }).click();
+  await expect(stale.getByRole('alert')).toContainText('Another tab saved a newer career');
+  await stale.reload();
+  await expect(stale.getByRole('button', { name: 'Request missing information' })).toBeEnabled();
 });

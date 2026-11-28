@@ -2,6 +2,8 @@
 
 A single-player administrative life simulation. Start at a federal desk, shape your career and household, and see whether you can serve two full elected terms as President.
 
+[Play Office to Oath](https://tssniper349.github.io/office-to-oath/) · [Versioned builds](https://github.com/TSSniper349/office-to-oath/releases)
+
 The early access game includes federal, state, city, and fictional private roles in Philadelphia, Chicago, and Denver. It includes a seeded headless simulation, browser-local saves, a federal organization index, and a sourced game reference. See the [phase record](docs/roadmap.md) for playable coverage and the remaining fidelity work.
 
 ## Play and develop locally
