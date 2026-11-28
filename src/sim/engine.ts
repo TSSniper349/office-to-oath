@@ -599,24 +599,33 @@ function advance(state: State, mode: 'week' | 'decision'): void {
   }
 }
 
-export function dispatch(state: State, command: Command): { ok: true; state: State } | { ok: false; reason: string } {
-  if (state.ending) return { ok: false, reason: 'This campaign has ended.' };
+function commandRejection(state: State, command: Command): string | undefined {
+  if (state.ending) return 'This campaign has ended.';
   if (command.type === 'act') {
     const choice = availableActions(state).find(action => action.id === command.id);
-    if (!choice || choice.reason) return { ok: false, reason: choice?.reason ?? 'This action is unavailable here.' };
+    return choice ? choice.reason : 'This action is unavailable here.';
   }
+}
+
+function executeCommand(state: State, command: Command): void {
+  if (command.type === 'advance') advance(state, command.mode);
+  else applyAction(state, command.id);
+}
+
+export function dispatch(state: State, command: Command): { ok: true; state: State } | { ok: false; reason: string } {
+  const reason = commandRejection(state, command);
+  if (reason) return { ok: false, reason };
   const next = structuredClone(state);
-  if (command.type === 'advance') advance(next, command.mode);
-  else applyAction(next, command.id);
+  executeCommand(next, command);
   return { ok: true, state: next };
 }
 
 export function replay(profile: Profile, commands: Command[]): State {
-  let state = createCampaign(profile);
+  const state = createCampaign(profile);
   for (const command of commands) {
-    const result = dispatch(state, command);
-    if (!result.ok) throw new Error('Save replay stopped: ' + result.reason);
-    state = result.state;
+    const reason = commandRejection(state, command);
+    if (reason) throw new Error('Save replay stopped: ' + reason);
+    executeCommand(state, command);
   }
   return state;
 }
