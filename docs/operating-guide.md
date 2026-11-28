@@ -18,6 +18,8 @@
 | Release | Merge the reviewed PR after CI. Create a versioned GitHub release. Verify the deployed site and update the Jira item and Confluence phase evidence with the build URL, baseline, and checks. |
 | Operate | Reproduce defects by seed, versions, and accepted actions. Add a regression test, ship the scoped fix, and update the affected spec and source entry. For rollback, use a previously verified release tag and rerun the deployment smoke check. |
 
+GitHub Pages accepts releases from the protected main branch or the configured version-tag policy. Publish tags in the vMAJOR.MINOR.PATCH format. The release workflow verifies that each tag is reachable from main, publishes a matching archive, and retains the archived URL for browser saves.
+
 ## Work with constraints and uncertainty
 
 Use this review for a source conflict, a substantial gameplay tradeoff, a save-breaking change, or a repeated failure. One pass should end in a decision, a small verification task, or a recorded question for the owner.
